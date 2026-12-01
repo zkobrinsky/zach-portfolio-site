@@ -7,4 +7,6 @@
   "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
   "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "zach-portfolio-site" }],
   "images": { "binding": "IMAGES" },
+  // private: nothing in it has a public URL, the Worker streams it only behind a key
+  "r2_buckets": [{ "binding": "PRIVATE_BUCKET", "bucket_name": "zach-portfolio-private" }],
 }

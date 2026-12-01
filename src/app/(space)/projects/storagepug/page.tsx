@@ -1,10 +1,21 @@
 import Image from "next/image";
+import type { Metadata } from "next";
 import { pageMetadata } from "@/lib/seo";
+import { hasStoragepugAccess } from "@/lib/storagepug-access";
 import styles from "./page.module.css";
 
-export const metadata = pageMetadata("/projects/storagepug");
+type Props = PageProps<"/projects/storagepug">;
 
-export default function StoragepugPage() {
+export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
+  const metadata = pageMetadata("/projects/storagepug");
+  if (!hasStoragepugAccess((await searchParams).key)) return metadata;
+  // the unlocked page is never indexed, and never leaks its key in a Referer
+  return { ...metadata, robots: { index: false, follow: false }, referrer: "no-referrer" };
+}
+
+export default async function StoragepugPage({ searchParams }: Props) {
+  const { key } = await searchParams;
+  const unlocked = hasStoragepugAccess(key);
   return (
     <div className={styles.project}>
       <h2>
@@ -17,23 +28,42 @@ export default function StoragepugPage() {
           unoptimized
         />
       </h2>
-      <p>
-        I made a really cool interactive 3D and 2D experience for StoragePug that’s still under NDA. It’s super rad, and
-        you’ll just have to wait to see it. Check back next time to see if the NDA’s been lifted...
-      </p>
-      {/* a blurred still, on purpose: the walkthrough stays off the site until the NDA is lifted */}
-      <div className={styles.locked} role="img" aria-label="A locked video, blurred until the NDA is lifted">
-        <Image src="/projects/storagepug-locked.jpg" alt="" fill sizes="(max-width: 700px) 100vw, 42rem" />
-        <div className={styles.lockedLabel}>
-          <span className={styles.lockIcon} aria-hidden>
-            <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" strokeWidth="1.6">
-              <rect x="5" y="11" width="14" height="10" rx="1" />
-              <path d="M8 11V7a4 4 0 0 1 8 0v4" />
-            </svg>
-          </span>
-          Walkthrough locked under NDA
-        </div>
-      </div>
+      {unlocked ? (
+        <>
+          <p>
+            This is a walkthrough of the interactive 2D map builder and 3D dashboard I built for StoragePug. The project
+            is still under NDA, so it isn’t public on this site. You’re seeing it through a private link, so please keep
+            it to yourself.
+          </p>
+          <video
+            className={styles.video}
+            src={`/api/storagepug-video?key=${encodeURIComponent(key)}`}
+            controls
+            playsInline
+            preload="metadata"
+          />
+        </>
+      ) : (
+        <>
+          <p>
+            I made a really cool interactive 3D and 2D experience for StoragePug that’s still under NDA. It’s super rad,
+            and you’ll just have to wait to see it. Check back next time to see if the NDA’s been lifted...
+          </p>
+          {/* a blurred still, on purpose: the walkthrough only plays for links carrying the private key */}
+          <div className={styles.locked} role="img" aria-label="A locked video, blurred until the NDA is lifted">
+            <Image src="/projects/storagepug-locked.jpg" alt="" fill sizes="(max-width: 700px) 100vw, 42rem" />
+            <div className={styles.lockedLabel}>
+              <span className={styles.lockIcon} aria-hidden>
+                <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" strokeWidth="1.6">
+                  <rect x="5" y="11" width="14" height="10" rx="1" />
+                  <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+                </svg>
+              </span>
+              Walkthrough locked under NDA
+            </div>
+          </div>
+        </>
+      )}
       <h3>What it is</h3>
       <p>
         A 2D map builder that generates a dynamic 3D dashboard. You lay out a map on a two-dimensional canvas, floor by
