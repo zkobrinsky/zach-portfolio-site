@@ -69,13 +69,14 @@ export default async function StoragepugPage({ searchParams }: Props) {
         A 2D map builder that generates a dynamic 3D dashboard. You lay out a map on a two-dimensional canvas, floor by
         floor, and it becomes a live, interactive 3D map driven entirely by real data. I was the tech lead on the map
         project: I architected it and led its development, taking it from initial concept through production-ready
-        release. The benchmark was maps of 3,000 elements or more.
+        release. The benchmark was maps of 3,000 elements or more, and I got the 3D map rendering 100,000 units at full
+        framerate.
       </p>
       <h3>The 2D builder</h3>
       <ul>
         <li>
           Rotation-aware collision detection. Standard bounding boxes fail on rotated shapes, so I implemented the
-          separating axis theorem in JavaScript for near pixel-perfect placement at any angle.
+          separating axis theorem in JavaScript for pixel-perfect placement at any angle.
         </li>
         <li>
           Everything CSS gives you for free had to be written as math on canvas: snapping, alignment, and text that
